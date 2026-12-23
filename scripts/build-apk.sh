@@ -36,7 +36,10 @@ O=build/apk
 # VERSION_CODE give them.
 if [ -z "$VERSION_NAME" ]; then
   VERSION_NAME="$(git describe --tags --match 'v[0-9]*' --dirty 2>/dev/null | sed 's/^v//')"
-  [ -n "$VERSION_NAME" ] || { VERSION_NAME=0.0-unknown; echo "build-apk.sh: no git tag: version $VERSION_NAME"; }
+  # A repository without a tag yet (or a source archive): a version below every release, so
+  # an untagged build is never taken for a newer one. The line must not begin with
+  # "build-apk.sh: no", which the APK workflow reads as a missing part.
+  [ -n "$VERSION_NAME" ] || { VERSION_NAME=0.0.1; echo "build-apk.sh: untagged checkout: version $VERSION_NAME"; }
 fi
 if [ -z "$VERSION_CODE" ]; then
   VERSION_CODE="$(git rev-list --count HEAD 2>/dev/null)"
